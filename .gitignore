@@ -1,0 +1,20 @@
+# ---------- Secret: semua file .env di folder mana pun (contohnya .env.example tetap ikut) ----------
+.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# ---------- Dependensi & hasil build ----------
+**/node_modules/
+frontend/dist/
+frontend/dev-dist/
+
+# ---------- Python ----------
+**/__pycache__/
+**/*.pyc
+**/.venv/
+**/.pytest_cache/
+
+# ---------- Sistem & editor ----------
+**/.DS_Store
+*.log

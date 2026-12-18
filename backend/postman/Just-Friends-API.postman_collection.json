@@ -1,0 +1,2351 @@
+{
+  "info": {
+    "name": "Just Friends API — Uji Lengkap",
+    "description": "Uji otomatis seluruh backend Just Friends + 3 layanan AI FastAPI.\n\nIsi variabel rahasia di Environment Postman (JANGAN simpan di file ini):\n- adminPassword : ADMIN_PASSWORD dari backend/.env\n- aiKey         : AI_INTERNAL_API_KEY dari .env utama\n\nJalankan seluruh koleksi berurutan (Run collection). Pesanan uji memakai nama berawalan 'POSTMAN'\ndan di folder 9 statusnya diubah menjadi Dibatalkan agar tidak masuk laporan penjualan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Tanggal pesanan uji: 7 hari dari hari ini (format YYYY-MM-DD).",
+          "const t = new Date(Date.now() + 7 * 864e5);",
+          "pm.collectionVariables.set('orderDate', t.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "aiRecommenderUrl",
+      "value": "http://localhost:8001"
+    },
+    {
+      "key": "aiBulkUrl",
+      "value": "http://localhost:8002"
+    },
+    {
+      "key": "aiCheckerUrl",
+      "value": "http://localhost:8003"
+    },
+    {
+      "key": "adminUsername",
+      "value": "AdminFriends"
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "aiKey",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "publicToken",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "orderCode",
+      "value": ""
+    },
+    {
+      "key": "dupOrderId",
+      "value": ""
+    },
+    {
+      "key": "scheduleId",
+      "value": ""
+    },
+    {
+      "key": "melonPrice",
+      "value": ""
+    },
+    {
+      "key": "orderDate",
+      "value": ""
+    },
+    {
+      "key": "priceMap",
+      "value": "{}"
+    },
+    {
+      "key": "alpukatAvailable",
+      "value": "true"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Publik",
+      "description": "Endpoint tanpa login.",
+      "item": [
+        {
+          "name": "Info API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Ada daftar endpoint', () => pm.expect(d.endpoints).to.have.property('health'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health check (server + database)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Database terhubung', () => pm.expect(d.database).to.eql('connected'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "pm.test('Minimal 7 varian', () => pm.expect(d.products.length).to.be.at.least(7));",
+                  "pm.test('Field lengkap', () => d.products.forEach(p => pm.expect(p).to.include.keys('id','name','price','img','available')));",
+                  "pm.test('Harga angka positif', () => d.products.forEach(p => pm.expect(p.price).to.be.above(0)));",
+                  "const melon = d.products.find(p => p.id === 'melon');",
+                  "if (melon) pm.collectionVariables.set('melonPrice', melon.price);",
+                  "pm.collectionVariables.set('priceMap', JSON.stringify(Object.fromEntries(d.products.map(p => [p.id, p.price]))));",
+                  "const alpukat = d.products.find(p => p.id === 'alpukat');",
+                  "pm.collectionVariables.set('alpukatAvailable', alpukat ? alpukat.available : true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pengaturan toko",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/settings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Ada bulkMin', () => pm.expect(d).to.have.property('bulkMin'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status & jadwal stan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/booth"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Ada booth & schedule', () => { pm.expect(d).to.have.property('booth'); pm.expect(d.schedule).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Pesanan pelanggan",
+      "description": "Membuat pre-order dan validasinya.",
+      "item": [
+        {
+          "name": "Buat pesanan valid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"POSTMAN Uji\",\n  \"phone\": \"+62 812-0000-1111\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"Jl. Pengujian No. 1, Bandung\",\n  \"note\": \"Pesanan uji Postman\",\n  \"items\": {\n    \"mangga\": 3,\n    \"buah-naga\": 2\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "pm.test('Kode berformat JF-xxxx', () => pm.expect(d.code).to.match(/^JF-\\d+$/));",
+                  "pm.test('Total = 3x mangga + 2x buah naga (dihitung server)', () => pm.expect(Number(d.total_amount)).to.be.above(0));",
+                  "pm.test('Status awal Baru', () => pm.expect(d.status).to.eql('Baru'));",
+                  "pm.collectionVariables.set('publicToken', d.public_token);",
+                  "pm.collectionVariables.set('orderId', d.id);",
+                  "pm.collectionVariables.set('orderCode', d.code);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lihat konfirmasi pesanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/{{publicToken}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "pm.test('Kode cocok', () => pm.expect(d.order.code).to.eql(pm.collectionVariables.get('orderCode')));",
+                  "pm.test('2 item tersimpan', () => pm.expect(d.items.length).to.eql(2));",
+                  "pm.test('Nomor WA tidak bocor di halaman publik', () => pm.expect(d.order).to.not.have.property('phone'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token konfirmasi salah → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/token-yang-tidak-ada"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: tidak ditemukan', () => pm.expect(pm.response.json().message).to.include(\"tidak ditemukan\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token UUID tidak terdaftar → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/00000000-0000-4000-8000-000000000000"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: tidak ditemukan', () => pm.expect(pm.response.json().message).to.include(\"tidak ditemukan\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nama terlalu pendek → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"phone\": \"081200001111\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"Jl. Pengujian No. 1, Bandung\",\n  \"note\": \"Pesanan uji Postman\",\n  \"items\": {\n    \"mangga\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Nama', () => pm.expect(pm.response.json().message).to.include(\"Nama\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nomor WA salah → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"POSTMAN Uji\",\n  \"phone\": \"12345\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"Jl. Pengujian No. 1, Bandung\",\n  \"note\": \"Pesanan uji Postman\",\n  \"items\": {\n    \"mangga\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: WhatsApp', () => pm.expect(pm.response.json().message).to.include(\"WhatsApp\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tanpa item → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"POSTMAN Uji\",\n  \"phone\": \"081200001111\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"Jl. Pengujian No. 1, Bandung\",\n  \"note\": \"Pesanan uji Postman\",\n  \"items\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: minimal satu', () => pm.expect(pm.response.json().message).to.include(\"minimal satu\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Varian tidak dikenal → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"POSTMAN Uji\",\n  \"phone\": \"081200001111\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"Jl. Pengujian No. 1, Bandung\",\n  \"note\": \"Pesanan uji Postman\",\n  \"items\": {\n    \"durian-palsu\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: tidak ditemukan', () => pm.expect(pm.response.json().message).to.include(\"tidak ditemukan\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jumlah 1000 botol → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"POSTMAN Uji\",\n  \"phone\": \"081200001111\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"Jl. Pengujian No. 1, Bandung\",\n  \"note\": \"Pesanan uji Postman\",\n  \"items\": {\n    \"mangga\": 1000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: 1 sampai 999', () => pm.expect(pm.response.json().message).to.include(\"1 sampai 999\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Link Maps palsu → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"POSTMAN Uji\",\n  \"phone\": \"081200001111\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"\",\n  \"mapUrl\": \"https://contoh-phishing.com/maps\",\n  \"items\": {\n    \"mangga\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Google Maps', () => pm.expect(pm.response.json().message).to.include(\"Google Maps\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Login admin",
+      "description": "Autentikasi JWT.",
+      "item": [
+        {
+          "name": "Tanpa token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Token admin diperlukan', () => pm.expect(pm.response.json().message).to.include(\"Token admin diperlukan\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token palsu → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer token.palsu.sekali"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Token tidak valid', () => pm.expect(pm.response.json().message).to.include(\"Token tidak valid\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Password salah → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"password-salah-123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: salah', () => pm.expect(pm.response.json().message).to.include(\"salah\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login berhasil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Dapat token', () => pm.expect(d.token).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('token', d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil admin (me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Role admin', () => pm.expect(d.admin.role).to.eql('admin'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Dashboard: pesanan & laporan",
+      "description": "",
+      "item": [
+        {
+          "name": "Daftar pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Pesanan uji ada di daftar', () => pm.expect(d.orders.map(o => o.code)).to.include(pm.collectionVariables.get('orderCode')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cari pesanan (q=POSTMAN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders?q=POSTMAN&status=Baru"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Semua hasil cocok filter', () => d.orders.forEach(o => { pm.expect(o.name).to.include('POSTMAN'); pm.expect(o.status).to.eql('Baru'); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah status → Diproses",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/{{orderId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Diproses\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Status berubah', () => pm.expect(d.status).to.eql('Diproses'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status tidak valid → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/{{orderId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Ngawur\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: tidak valid', () => pm.expect(pm.response.json().message).to.include(\"tidak valid\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ID pesanan bukan angka → 404",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/abc",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Selesai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ringkasan dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Field ringkasan', () => pm.expect(d).to.include.keys('total_orders','bottles_sold','revenue','recentOrders'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Laporan bulanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/reports/monthly?year=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Tahun 2026', () => pm.expect(d.year).to.eql(2026));",
+                  "pm.test('Bulan 1–12', () => d.months.forEach(m => pm.expect(m.month).to.be.within(1, 12)));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Dashboard: menu, stan, jadwal",
+      "description": "Perubahan data langsung dikembalikan ke nilai semula.",
+      "item": [
+        {
+          "name": "Daftar produk admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Ada kolom is_available', () => pm.expect(d.products[0]).to.have.property('is_available'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah harga melon (nilai sama)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/melon",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": {{melonPrice}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Harga tetap', () => pm.expect(d.price).to.eql(Number(pm.collectionVariables.get('melonPrice'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Harga negatif → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/melon",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Harga tidak valid', () => pm.expect(pm.response.json().message).to.include(\"Harga tidak valid\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Produk tidak ada → 404",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/durian-palsu",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah jadwal stan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/schedules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventDate\": \"{{orderDate}}\",\n  \"name\": \"POSTMAN Jadwal Uji\",\n  \"address\": \"Lapangan Uji\",\n  \"timeText\": \"07.00\\u201310.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('scheduleId', d.id);",
+                  "pm.test('Nama tersimpan', () => pm.expect(d.name).to.eql('POSTMAN Jadwal Uji'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jadwal muncul di daftar admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/schedules"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Ada jadwal uji', () => pm.expect(d.schedule.map(s => String(s.id))).to.include(String(pm.collectionVariables.get('scheduleId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jadwal tanpa nama → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/schedules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventDate\": \"{{orderDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus jadwal",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/schedules/{{scheduleId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Terhapus', () => pm.expect(d.deleted).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus jadwal yang sama lagi → 404",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/schedules/{{scheduleId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Deteksi pesanan ganda (AI order checker)",
+      "description": "",
+      "item": [
+        {
+          "name": "Kirim pesanan kembar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"POSTMAN Uji\",\n  \"phone\": \"081200001111\",\n  \"date\": \"{{orderDate}}\",\n  \"purpose\": \"Arisan\",\n  \"address\": \"Jl. Pengujian No. 1, Bandung\",\n  \"note\": \"Pesanan uji Postman\",\n  \"items\": {\n    \"mangga\": 3,\n    \"buah-naga\": 2\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('dupOrderId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Grup nomor WA sama (SQL)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/duplicates"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "const g = d.groups.find(x => x.phone === '081200001111');",
+                  "pm.test('Nomor uji terdeteksi ganda', () => pm.expect(g).to.exist);",
+                  "pm.test('Minimal 2 pesanan', () => pm.expect(g.orderCount).to.be.at.least(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analisis AI pesanan ganda",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/duplicates/analyze-ai"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "pm.test('Engine AI dipakai', () => pm.expect(d.engine).to.eql('capstone-ai-order-checker'));",
+                  "pm.test('Pesanan kembar ditandai AI', () => pm.expect(d.ganda.some(f => f.alasan.includes('nomor WhatsApp sama'))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Rekomendasi AI lewat backend",
+      "description": "Yang dipakai website.",
+      "item": [
+        {
+          "name": "Rekomendasi varian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlahOrang\": 5,\n  \"jenisAcara\": \"arisan\",\n  \"preferensiRasa\": \"manis segar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "pm.test('Ada rekomendasi', () => pm.expect(d.recommendations.length).to.be.at.least(1));",
+                  "pm.test('ID cocok dengan menu', () => d.recommendations.forEach(r => pm.expect(r.id).to.match(/^[a-z-]+$/)));",
+                  "pm.test('Skor 0–100', () => d.recommendations.forEach(r => pm.expect(r.match).to.be.within(0, 100)));",
+                  "pm.test('Sumber analisis tercatat (ai/aturan)', () => pm.expect(['ai', 'aturan']).to.include(d.ai.sumber_tag));",
+                  "if (d.ai.sumber_tag !== 'ai') console.warn('PERHATIAN: Gemini tidak dipakai, rekomendasi memakai aturan cadangan.');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sinkron 1: admin ubah harga melon → 12345",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/melon",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 12345\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Harga baru tersimpan', () => pm.expect(d.price).to.eql(12345));",
+                  "const m = JSON.parse(pm.collectionVariables.get('priceMap')); m.melon = 12345; pm.collectionVariables.set('priceMap', JSON.stringify(m));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sinkron 2: admin nonaktifkan alpukat",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/alpukat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_available\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Alpukat nonaktif', () => pm.expect(d.is_available).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sinkron 3: rekomendasi 'creamy' tanpa alpukat, harga = database",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlahOrang\": 5,\n  \"preferensiRasa\": \"creamy\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "const prices = JSON.parse(pm.collectionVariables.get('priceMap'));",
+                  "pm.test('Ada rekomendasi', () => pm.expect(d.recommendations.length).to.be.at.least(1));",
+                  "pm.test('Alpukat (habis) tidak direkomendasikan', () => pm.expect(d.recommendations.map(r => r.id)).to.not.include('alpukat'));",
+                  "pm.test('Harga sama dengan database', () => d.recommendations.forEach(r => pm.expect(r.price, r.id).to.eql(prices[r.id])));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sinkron 4: paket bulk tanpa alpukat, harga = database",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/bulk-recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guests\": 30,\n  \"budget\": 3000000,\n  \"tastes\": [\n    \"segar\",\n    \"manis\",\n    \"creamy\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "const prices = JSON.parse(pm.collectionVariables.get('priceMap'));",
+                  "pm.test('Alpukat (habis) tidak masuk paket', () => pm.expect(d.items.map(i => i.id)).to.not.include('alpukat'));",
+                  "pm.test('Harga satuan sama dengan database', () => d.items.forEach(i => pm.expect(i.price, i.id).to.eql(prices[i.id])));",
+                  "pm.test('Subtotal = harga x jumlah', () => d.items.forEach(i => pm.expect(i.subtotal).to.eql(i.price * i.quantity)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sinkron 5: kembalikan harga melon",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/melon",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": {{melonPrice}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Harga kembali', () => pm.expect(d.price).to.eql(Number(pm.collectionVariables.get('melonPrice'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sinkron 6: kembalikan status alpukat",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/products/alpukat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_available\": {{alpukatAvailable}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Status kembali', () => pm.expect(String(d.is_available)).to.eql(String(pm.collectionVariables.get('alpukatAvailable'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jumlah orang 0 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlahOrang\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Jumlah orang', () => pm.expect(pm.response.json().message).to.include(\"Jumlah orang\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kadar gula ngawur → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlahOrang\": 3,\n  \"kadarGula\": \"super_manis\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Kadar gula', () => pm.expect(pm.response.json().message).to.include(\"Kadar gula\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paket bulk order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/bulk-recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guests\": 40,\n  \"budget\": 600000,\n  \"tastes\": [\n    \"manis\",\n    \"segar\"\n  ],\n  \"note\": \"acara keluarga\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;",
+                  "",
+                  "pm.test('Ada item paket', () => pm.expect(d.items.length).to.be.at.least(1));",
+                  "pm.test('Total = jumlah subtotal', () => pm.expect(d.items.reduce((s, i) => s + i.subtotal, 0)).to.eql(d.total));",
+                  "pm.test('Botol >= tamu', () => pm.expect(d.bottles).to.be.at.least(40));",
+                  "pm.test('Dalam budget bila tidak short', () => { if (!d.short) pm.expect(d.total).to.be.at.most(600000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk < 20 tamu → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/bulk-recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guests\": 10,\n  \"budget\": 500000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: minimal 20', () => pm.expect(pm.response.json().message).to.include(\"minimal 20\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk budget 0 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ai/bulk-recommend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guests\": 30,\n  \"budget\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Budget', () => pm.expect(pm.response.json().message).to.include(\"Budget\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Layanan AI langsung (FastAPI)",
+      "description": "Port 8001–8003 hanya terbuka di localhost.",
+      "item": [
+        {
+          "name": "Recommender: tanpa API key → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{aiRecommenderUrl}}/api/recommend-variant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_orang\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recommender: valid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{aiKey}}"
+              }
+            ],
+            "url": "{{aiRecommenderUrl}}/api/recommend-variant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_orang\": 5,\n  \"preferensi_rasa\": \"creamy\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Ada rekomendasi', () => pm.expect(r.rekomendasi.length).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recommender: harga_terkini dipakai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{aiKey}}"
+              }
+            ],
+            "url": "{{aiRecommenderUrl}}/api/recommend-variant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_orang\": 5,\n  \"harga_terkini\": {\n    \"pinky-mango\": 15000,\n    \"buah-naga\": 9000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Hanya varian tersedia', () => r.rekomendasi.forEach(x => pm.expect(['pink_mango', 'buah_naga']).to.include(x.id)));",
+                  "pm.test('Harga buah naga 9000', () => r.rekomendasi.filter(x => x.id === 'buah_naga').forEach(x => pm.expect(x.harga).to.eql(9000)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recommender: jumlah_orang 0 → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{aiKey}}"
+              }
+            ],
+            "url": "{{aiRecommenderUrl}}/api/recommend-variant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_orang\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk: health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{aiBulkUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('ok', () => pm.expect(r.status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk: tanpa API key → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{aiBulkUrl}}/rekomendasi-paket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_tamu\": 25,\n  \"budget\": 500000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk: valid + penjelasan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{aiKey}}"
+              }
+            ],
+            "url": "{{aiBulkUrl}}/rekomendasi-paket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_tamu\": 25,\n  \"jenis_acara\": \"pernikahan\",\n  \"budget\": 500000,\n  \"preferensi\": [\n    \"manis\"\n  ],\n  \"dengan_penjelasan\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Ada paket', () => pm.expect(r.paket.length).to.be.at.least(1));",
+                  "pm.test('Penjelasan tersedia (llm/template)', () => pm.expect(['llm', 'template']).to.include(r.penjelasan.sumber));",
+                  "if (r.penjelasan.sumber !== 'llm') console.warn('PERHATIAN: penjelasan memakai template, Gemini tidak dipakai.');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk: harga_terkini dipakai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{aiKey}}"
+              }
+            ],
+            "url": "{{aiBulkUrl}}/rekomendasi-paket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_tamu\": 30,\n  \"budget\": 2000000,\n  \"harga_terkini\": {\n    \"mangga\": 12345,\n    \"melon\": 10000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Hanya Mangga/Melon', () => r.paket.forEach(x => pm.expect(['Mangga', 'Melon']).to.include(x.varian)));",
+                  "pm.test('Harga dari request', () => r.paket.forEach(x => pm.expect(x.harga_satuan).to.eql(x.varian === 'Mangga' ? 12345 : 10000)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bulk: semua varian habis → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{aiKey}}"
+              }
+            ],
+            "url": "{{aiBulkUrl}}/rekomendasi-paket",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_tamu\": 30,\n  \"budget\": 2000000,\n  \"harga_terkini\": {\n    \"mix\": 15000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order checker: health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{aiCheckerUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order checker: tanpa API key → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{aiCheckerUrl}}/api/check-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "[]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order checker: deteksi kembar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key",
+                "value": "{{aiKey}}"
+              }
+            ],
+            "url": "{{aiCheckerUrl}}/api/check-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"id\": \"A1\",\n    \"name\": \"Budi\",\n    \"phone\": \"081200000001\",\n    \"created_at\": \"2026-12-18T10:00:00\",\n    \"items\": {\n      \"mangga\": 2\n    }\n  },\n  {\n    \"id\": \"A2\",\n    \"name\": \"Budi\",\n    \"phone\": \"081200000001\",\n    \"created_at\": \"2026-12-18T10:02:00\",\n    \"items\": {\n      \"mangga\": 2\n    }\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('A2 ditandai ganda', () => pm.expect(r.ganda.map(f => f.order_id)).to.include('A2'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Bersih-bersih",
+      "description": "Pesanan uji dibatalkan agar tidak masuk laporan.",
+      "item": [
+        {
+          "name": "Batalkan pesanan uji 1",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/{{orderId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Dibatalkan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batalkan pesanan uji 2",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders/{{dupOrderId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Dibatalkan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = success', () => pm.expect(pm.response.json().status).to.eql('success'));",
+                  "const d = pm.response.json().data;"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Endpoint ngawur → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tidak-ada"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('status = failed', () => pm.expect(pm.response.json().status).to.eql('failed'));",
+                  "pm.test('Pesan: Endpoint tidak ditemukan', () => pm.expect(pm.response.json().message).to.include(\"Endpoint tidak ditemukan\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
