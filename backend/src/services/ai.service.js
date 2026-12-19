@@ -44,11 +44,54 @@ async function recommendVariant({ jumlahOrang, jenisAcara = '', preferensiRasa =
   });
 }
 
+// Layanan bulk menerima maksimal 10 preferensi, masing-masing maksimal 40 karakter.
+// Catatan bebas dari pembeli dipecah per frasa (koma, titik, "dan"), lalu dibungkus per kata agar tidak terpotong.
+const MAX_PREF_LEN = 40;
+const MAX_PREF_COUNT = 10;
+
+function toPhrases(text) {
+  return String(text || '')
+    .split(/[,.;\n]+|\s+dan\s+/i)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .flatMap((phrase) => {
+      const out = [];
+      let current = '';
+      for (const word of phrase.split(/\s+/)) {
+        const next = current ? `${current} ${word}` : word;
+        if (next.length <= MAX_PREF_LEN) current = next;
+        else {
+          if (current) out.push(current);
+          current = word.slice(0, MAX_PREF_LEN);
+        }
+      }
+      if (current) out.push(current);
+      return out;
+    });
+}
+
+// Nama acara di website -> kategori yang dikenal layanan bulk (lihat BOTOL_PER_TAMU di bulk_recommender.py).
+const BULK_EVENT = {
+  'arisan': 'arisan/keluarga',
+  'ulang tahun': 'syukuran',
+  'rapat kantor': 'lainnya',
+  'acara kampus': 'lainnya',
+  'lainnya': 'lainnya',
+};
+
+function toBulkEvent(name) {
+  const key = String(name || '').trim().toLowerCase();
+  return BULK_EVENT[key] || key || 'lainnya';
+}
+
 async function recommendBulk({ guests, budget, tastes = [], note = '', jenisAcara = 'lainnya', hargaTerkini }) {
-  const preferensi = [...(Array.isArray(tastes) ? tastes : []), ...(note ? [note] : [])].map(String);
+  const preferensi = [
+    ...(Array.isArray(tastes) ? tastes : []).map((t) => String(t).trim().slice(0, MAX_PREF_LEN)).filter(Boolean),
+    ...toPhrases(note),
+  ].slice(0, MAX_PREF_COUNT);
   return postJson(`${BULKORDER_URL}/rekomendasi-paket`, {
     jumlah_tamu: Number(guests),
-    jenis_acara: String(jenisAcara || 'lainnya'),
+    jenis_acara: toBulkEvent(jenisAcara),
     budget: Number(budget),
     preferensi,
     dengan_penjelasan: true,

@@ -54,6 +54,9 @@ async function recommendBulkOrder(req, res) {
   }));
   const reasons = [...(result.catatan || [])];
   if (result.dalam_budget) reasons.unshift('Paket disusun agar sesuai dengan batas budget.');
+  // Penjelasan singkat dari Gemini (atau template bila Gemini tidak tersedia) ditampilkan paling atas.
+  const explanation = result.penjelasan?.teks;
+  if (explanation) reasons.unshift(explanation);
   return ok(res, {
     items, guests: result.input?.jumlah_tamu ?? guestCount, budget: Number(budget),
     bottles: result.total_botol, total: result.total_harga, remaining: result.sisa_budget,
