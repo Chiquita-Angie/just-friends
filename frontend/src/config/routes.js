@@ -6,6 +6,7 @@ export const ROUTES = {
   booth: '/stan',
   order: '/order',
   confirm: '/konfirmasi',
+  history: '/riwayat',
   admin: '/admin'
 };
 

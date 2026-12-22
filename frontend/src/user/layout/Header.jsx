@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ShoppingBag, Menu as MenuIcon, X } from 'lucide-react';
+import { ShoppingBag, MapPin, Menu as MenuIcon, X } from 'lucide-react';
 import { ROUTES } from '@/config/routes';
 import { Link, navigate, goSection } from '@/router/router';
 import { useCart, useStore } from '@/store';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { Logo } from '@/components/Logo';
 
 // Navigasi utama. `route` = halaman tujuan; `section` = bagian di beranda yang dituju (opsional).
@@ -56,6 +57,7 @@ export function Header({ path }) {
   const activeNav = activeLabel(path, homeSection);
   const { booth } = useStore();
   const { count } = useCart();
+  const isMobile = useIsMobile();
   useEffect(() => {
     setOpen(false);
   }, [path]);
@@ -65,6 +67,17 @@ export function Header({ path }) {
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [open]);
+  // Di HP navigasinya pindah ke bawah (BottomNav), header cukup logo dan lokasi stan.
+  if (isMobile) return (
+    <header className="header">
+      <div className="wrap headerIn">
+        <Link to={ROUTES.home} className="logo" aria-label="Just Friends, beranda"><Logo /></Link>
+        <Link to={ROUTES.booth} className="boothLink">
+          <MapPin size={16} /> Stan{booth.open && <i className="liveDot" aria-label="sedang buka" />}
+        </Link>
+      </div>
+    </header>
+  );
   return (
     <header className="header">
       <div className="wrap headerIn">

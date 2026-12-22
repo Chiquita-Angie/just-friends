@@ -1,4 +1,4 @@
-// Credits: mitra UMKM, tim capstone, dan sumber aset.
+// Credits: mitra UMKM dan tim capstone.
 import { TEAM, PARTNER } from '@/data/content';
 
 const ROLE_TONE = { 'Fullstack Developer': 'warn', 'AI Engineer': 'soft', 'Data Scientist': 'info' };
@@ -33,11 +33,6 @@ export default function CreditsSection() {
               ))}
             </div>
           </div>
-        </div>
-        <div className="assetCredits">
-          {[['Logo & foto produk', 'Just Friends'], ['Font', 'Lilita One & Nunito (Google Fonts)'], ['Ikon', 'Lucide Icons']].map(([k, v]) => (
-            <div key={k}><small>{k}</small><b>{v}</b></div>
-          ))}
         </div>
       </div>
     </section>

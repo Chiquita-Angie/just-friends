@@ -5,9 +5,11 @@ import { ROUTES } from '@/config/routes';
 import { PURPOSES } from '@/data/products';
 import { money, todayStr } from '@/lib/format';
 import { validPhone } from '@/lib/phone';
+import { waMessage, waLink } from '@/lib/whatsapp';
 import { navigate, Link } from '@/router/router';
 import { useMenu, useCart, useStore, setQty, setState, setCart, createOrder } from '@/store';
 import { toast } from '@/components/Toaster';
+import { RecentOrder } from '@/user/layout/RecentOrder';
 import { Stepper } from '@/user/components/Stepper';
 import { ProductImage } from '@/user/components/ProductImage';
 
@@ -80,12 +82,14 @@ export default function OrderPage() {
     setSubmitting(true);
     const items = Object.fromEntries(lines.map(l => [l.p.id, l.n]));
     try {
-      await createOrder({
+      const order = await createOrder({
         name: f.name.trim(), phone: f.phone.trim(), date: f.date, purpose: f.purpose,
         address: f.address.trim(), addressNote: f.addressNote.trim(), mapUrl: f.mapUrl || null,
         note: f.note.trim(), items
       });
       navigate(ROUTES.confirm);
+      // Langsung ke WhatsApp. Tab yang sama supaya tidak diblokir browser; tombol kembali menuju konfirmasi.
+      window.location.assign(waLink(waMessage(order, menu)));
     } catch (error) {
       toast(error.message || 'Pesanan gagal disimpan. Coba lagi.');
     } finally { setSubmitting(false); }
@@ -108,6 +112,7 @@ export default function OrderPage() {
           <h1>Lengkapi Pesananmu!</h1>
           <p>Isi data singkat, lalu admin Just Friends akan menghubungi melalui WhatsApp.</p>
         </div>
+        {!count && <RecentOrder />}
         <form className="orderGrid" onSubmit={submit} noValidate>
           <section className="creamCard">
             <div className="panelHead">

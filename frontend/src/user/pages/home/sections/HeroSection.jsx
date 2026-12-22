@@ -10,7 +10,7 @@ import { Bottle } from '@/user/components/Bottle';
 const HERO_IDS = ['mangga', 'alpukat', 'jambu'];
 const SHORT = { mangga: 'Mangga', alpukat: 'Alpukat', jambu: 'Jambu' };
 
-export default function HeroSection({ menu }) {
+export default function HeroSection({ menu, compact = false }) {
   const list = HERO_IDS.map(id => menu.find(p => p.id === id)).filter(Boolean);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -23,6 +23,21 @@ export default function HeroSection({ menu }) {
   const at = k => list[(i + k) % list.length];
   const p = at(0);
   const go = d => setI(x => (x + d + list.length) % list.length);
+  if (compact) return (
+    <section className="hero heroCompact" aria-label="Varian unggulan">
+      <div className="heroStage">
+        <img className="heroGlow" src="/assets/hero/glow.svg" alt="" aria-hidden="true" />
+        {list.length > 2 && <Bottle id={at(2).id} className="heroBottle far" key={'f' + at(2).id} />}
+        {list.length > 1 && <Bottle id={at(1).id} className="heroBottle side" key={'s' + at(1).id} />}
+        <Bottle id={p.id} className="heroBottle main" key={'m' + p.id} alt={`Botol ${p.name}`} />
+      </div>
+      <div className="variantPicker" role="group" aria-label="Pilih varian">
+        {list.map((v, k) => (
+          <button key={v.id} className={k === i ? 'on' : ''} aria-pressed={k === i} onClick={() => { setPaused(true); setI(k); }}>{SHORT[v.id]}</button>
+        ))}
+      </div>
+    </section>
+  );
   return (
     <section className="hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <img className="heroHill" src="/assets/hero/cream-hill.svg" alt="" aria-hidden="true" />

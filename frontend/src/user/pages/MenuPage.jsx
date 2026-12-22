@@ -4,13 +4,16 @@ import { Search, X, ArrowRight, Sparkles } from 'lucide-react';
 import { ROUTES } from '@/config/routes';
 import { TASTES } from '@/data/products';
 import { api } from '@/lib/api';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { navigate } from '@/router/router';
 import { useMenu, useCart } from '@/store';
 import { ProductCard } from '@/user/components/ProductCard';
 
 const DEBOUNCE_MS = 350;
 
-export default function MenuPage() {
+// embedded = dipakai di dalam beranda versi HP.
+export default function MenuPage({ embedded = false }) {
+  const isMobile = useIsMobile();
   const menu = useMenu();
   const { count } = useCart();
   const [q, setQ] = useState('');
@@ -93,26 +96,30 @@ export default function MenuPage() {
       ? 'Menampilkan varian dengan rasa pilihanmu'
       : '';
 
+  const Root = embedded ? 'div' : 'main';
+
   return (
-    <main className="section pageTop menuPage">
+    <Root className="section pageTop menuPage">
       <div className="wrap">
-        <div className="pageHead">
-          <span className="pillTag">Rekomendasi rasa</span>
-          <h1><span className="jeruk">Cari Jus yang</span><br />Pas Buat Kamu!</h1>
-          <p>Pilih rasa yang kamu suka, kami bantu temukan varian Just Friends yang paling cocok.</p>
-        </div>
+        {!isMobile && (
+          <div className="pageHead">
+            <span className="pillTag">Rekomendasi rasa</span>
+            <h1><span className="jeruk">Cari Jus yang</span><br />Pas Buat Kamu!</h1>
+            <p>Pilih rasa yang kamu suka, kami bantu temukan varian Just Friends yang paling cocok.</p>
+          </div>
+        )}
 
         <div className="finder">
           <label className="searchBox">
-            <span>Cari berdasarkan rasa</span>
+            <span>{isMobile ? 'Mau rasa apa?' : 'Cari berdasarkan rasa'}</span>
             <span className="search">
               <Search size={18} />
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari rasa, contoh: creamy, manis, segar…" aria-label="Cari menu berdasarkan rasa" />
+              <input value={q} onChange={e => setQ(e.target.value)} placeholder={isMobile ? 'creamy, manis, segar…' : 'Cari rasa, contoh: creamy, manis, segar…'} aria-label="Cari menu berdasarkan rasa" />
               {q && <button type="button" onClick={() => setQ('')} aria-label="Hapus pencarian"><X size={16} /></button>}
             </span>
           </label>
           <div>
-            <p className="finderLabel">Pilih preferensi rasa</p>
+            {!isMobile && <p className="finderLabel">Pilih preferensi rasa</p>}
             <div className="chips tasteChips" role="group" aria-label="Preferensi rasa">
               {TASTES.map(t => <button key={t} type="button" className={tastes.includes(t) ? 'on' : ''} aria-pressed={tastes.includes(t)} onClick={() => toggle(t)}>{t}</button>)}
               {(tastes.length > 0 || q) && <button type="button" className="chipClear" onClick={() => { setTastes([]); setQ(''); }}>Reset</button>}
@@ -121,11 +128,11 @@ export default function MenuPage() {
         </div>
 
         <div className="resultHead2">
-          <h2>Varian &amp; Rekomendasi</h2>
-          <p>{hasPreference
+          <h2>{isMobile ? (hasPreference ? 'Cocok buatmu' : 'Menu') : <>Varian &amp; Rekomendasi</>}</h2>
+          {!isMobile && <p>{hasPreference
             ? `${results.length} rekomendasi yang paling sesuai dengan preferensimu.`
-            : `${results.length} varian tersedia di katalog Just Friends.`}</p>
-          {sourceLabel && <span className="aiSource"><Sparkles size={14} /> {sourceLabel}</span>}
+            : `${results.length} varian tersedia di katalog Just Friends.`}</p>}
+          {!isMobile && sourceLabel && <span className="aiSource"><Sparkles size={14} /> {sourceLabel}</span>}
         </div>
         {recommendError && <p className="muted" role="status">{recommendError}</p>}
         {loading ? <div className="empty">Mencari jus yang cocok dengan seleramu…</div> : results.length ? (
@@ -134,10 +141,10 @@ export default function MenuPage() {
           <div className="empty"><b>Belum ada varian yang cocok.</b><p>Coba kata rasa lain atau reset preferensi.</p><button type="button" className="btn btn-secondary btn-sm" onClick={() => { setTastes([]); setQ(''); }}>Tampilkan semua varian</button></div>
         )}
 
-        <div className="center">
+        {!embedded && <div className="center">
           <button className="btn btn-accent" onClick={() => navigate(ROUTES.order)}>{count ? `Lanjut pesan (${count} botol)` : 'Mulai pesan'} <ArrowRight size={16} /></button>
-        </div>
+        </div>}
       </div>
-    </main>
+    </Root>
   );
 }

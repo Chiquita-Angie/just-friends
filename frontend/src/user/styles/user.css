@@ -216,9 +216,6 @@
 .rolePill.warn { background: var(--warn-soft); color: var(--ink); }
 .rolePill.soft { background: var(--soft); color: var(--primary); }
 .rolePill.info { background: var(--info-soft); color: var(--info-text); }
-.assetCredits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 44px; padding-top: 20px; border-top: 1.5px solid var(--line); }
-.assetCredits small { display: block; font-size: 12px; font-weight: 900; text-transform: uppercase; color: var(--karamel); }
-.assetCredits b { font-weight: 700; font-size: 15px; }
 
 /* ---------- footer, cart bar, toast ---------- */
 .footer { background: var(--deep); color: #fff; padding: 40px 0 20px; }
@@ -452,7 +449,6 @@
   .infoStrip { grid-template-columns: minmax(0, 1fr); }
   .infoCell { border-right: 0; border-bottom: 1.5px solid var(--line); }
   .infoCell:last-child { border-bottom: 0; }
-  .assetCredits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .social { margin-left: 0; }
   .aiIntro { padding-top: 8px; }
   .successCard { padding: 32px 22px; border-radius: 32px 56px 32px 32px; }
@@ -594,3 +590,18 @@
   .menuCardFoot .btn, .menuCardFoot .miniStep { width: 100%; justify-content: space-between; }
   .menuCardFoot .btn { justify-content: center; padding: 9px 12px; min-height: 0; font-size: 14px; }
 }
+
+/* ---------- pesanan saya ---------- */
+.recentOrder { margin-top: 24px; margin-bottom: 8px; }
+.recentOrderHead { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--primary); }
+.recentOrderHead a { font-weight: 800; font-size: 14px; text-decoration: underline; }
+.greenPage .recentOrder { margin-top: 0; margin-bottom: 20px; }
+.greenPage .recentOrderHead { color: #fff; }
+.myOrderList { display: grid; gap: 12px; }
+.myOrder { background: var(--cream); color: var(--ink); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px 16px; display: grid; gap: 6px; }
+.myOrderHead { display: flex; justify-content: space-between; gap: 12px; color: var(--primary); }
+.myOrderHead span { color: var(--muted); font-size: 14px; font-weight: 700; }
+.myOrder p { font-size: 14px; color: var(--muted); }
+.myOrderFoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.myOrderFoot strong { font: 400 20px/1.2 var(--font-display); color: var(--karamel); }
+.greenPage .wrap .recentOrder { width: 100%; }

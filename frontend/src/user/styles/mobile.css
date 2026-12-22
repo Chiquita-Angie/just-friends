@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Versi HP (≤ 600px). Samakan angkanya dengan lib/useIsMobile.js.
+   ========================================================================== */
+@media (max-width: 600px) {
+  .headerIn { padding: 6px 0; }
+  .logoImg { width: 88px; height: 48px; }
+  .boothLink { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff; font-weight: 900; font-size: 13px; }
+  .boothBannerIn { gap: 8px; padding: 10px 0; font-size: 13px; }
+  .boothBannerIn small { display: none; }
+
+  /* navigasi bawah */
+  .pageRoot { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .bottomNav { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+  .bottomNav a { display: grid; justify-items: center; gap: 2px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .bottomNav a.active { color: var(--primary); }
+  .bottomIcon { position: relative; display: grid; place-items: center; width: 52px; height: 30px; border-radius: 999px; }
+  .bottomNav a.active .bottomIcon { background: var(--soft); }
+  .bottomIcon i { position: absolute; top: -2px; right: 6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--mangga); color: var(--ink); font-size: 11px; font-weight: 900; font-style: normal; display: grid; place-items: center; }
+  .cartBar { bottom: calc(72px + env(safe-area-inset-bottom)); padding: 12px 18px; }
+  .cartBarSpace { height: 70px; background: transparent; }
+  .toasts { bottom: calc(136px + env(safe-area-inset-bottom)); }
+
+  /* botol di atas menu */
+  .heroCompact { padding: 8px 0 14px; border-radius: 0 0 28px 28px; }
+  .heroCompact .heroStage { margin: 0 auto; width: min(320px, 100% - 40px); justify-self: center; }
+  .heroCompact .variantPicker { position: static; justify-content: center; margin-top: 12px; }
+
+  /* menu dan pencarian rasa */
+  .menuPage.pageTop { padding: 18px 0 36px; min-height: 0; }
+  .finder { gap: 12px; margin-bottom: 24px; grid-template-columns: minmax(0, 1fr); }
+  .finder > * { min-width: 0; }
+  .searchBox { padding: 14px; border-radius: 20px; }
+  .tasteChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tasteChips button { min-width: 0; flex-shrink: 0; padding: 8px 14px; font-size: 14px; }
+  .resultHead2 { margin-bottom: 14px; }
+  .resultHead2 h2 { font-size: 24px; }
+
+  /* bulk AI */
+  .greenPage { padding: 14px 0 32px; }
+  .bulkGrid { gap: 14px; padding-top: 0; }
+  .aiIntro { gap: 4px; padding-top: 0; }
+  .aiIntro h1 { font-size: 26px; line-height: 1.15; }
+  .aiIntro > p { font-size: 14px; }
+  .aiCard { padding: 18px 16px; box-shadow: none; }
+  .aiCardHead h2 { font-size: 19px; }
+  .aiCardHead .aiAvatar { width: 36px; height: 36px; }
+  .aiCardHead small { font-size: 12px; }
+  .aiCardHead .statusPill { white-space: nowrap; font-size: 11px; }
+  .aiCard .chips { gap: 6px; }
+  .aiCard .chips button { padding: 7px 12px; font-size: 13px; }
+  .guestStep { justify-content: space-between; }
+  .guestStep > button { width: 44px; height: 44px; flex-shrink: 0; }
+  .guestVal { flex: 1; }
+  .thinking { padding: 28px 16px; gap: 14px; }
+  .thinking h2 { font-size: 20px; }
+  .thinking .aiAvatar.lg { width: 84px; height: 84px; }
+  .thinking .aiAvatar.lg img { width: 42px; height: 42px; }
+  .checklist, .bottlePreview { display: none; }
+
+  /* hasil paket: satu baris per varian */
+  .recCards { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 14px 0; }
+  .recCard { grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; padding: 10px 12px; border-radius: 18px; justify-items: start; align-items: center; text-align: left; }
+  .recStage { grid-row: span 2; width: 52px; height: 56px; }
+  .recBackdrop { left: 2px; top: 4px; width: 48px; height: 48px; }
+  .recBottle { height: 56px; }
+  .recThumb { width: 48px; height: 48px; margin-top: 0; border-width: 2px; }
+  .recCard h3 { font-size: 15px; margin: 0; align-self: end; }
+  .recCard > b { grid-column: 3; grid-row: 1 / span 2; font-size: 14px; }
+  .recCard small { grid-column: 2; align-self: start; font-size: 13px; }
+  .budgetMeter strong { font-size: 22px; }
+  .budgetMeter .fldRow b { font-size: 14px; }
+  details.aiReason { padding: 12px 14px; font-size: 14px; }
+  details.aiReason summary { font-weight: 900; cursor: pointer; }
+
+  /* formulir pesanan */
+  .pageHead.light { margin-bottom: 16px; }
+  .pageHead.light .pillTag, .pageHead.light p { display: none; }
+  .pageHead.light h1 { font-size: 26px; }
+
+  /* fun fact ringkas */
+  .funCompact { background: var(--bg-soft); padding: 24px 0; }
+  .funCompact h2 { font-size: 22px; color: var(--primary-dark); margin-bottom: 12px; }
+  .funCompact ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .funCompact li { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 18px; padding: 10px 12px; }
+  .funCompact img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .funCompact p { font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .funCompact b { display: block; font-size: 15px; color: var(--primary); }
+
+  /* di balik Just Friends */
+  .credits { padding: 28px 0 32px; }
+  .credits .sectionHead { margin-bottom: 16px; }
+  .credits .sectionHead h2 { font-size: 26px; }
+  .credits .sectionHead > p { font-size: 13px; }
+  .creditsBody { gap: 12px; }
+  .partnerCard { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 0; align-items: center; padding: 12px 14px; border-radius: 18px; }
+  .partnerCard .eyebrow, .partnerCard p { display: none; }
+  .partnerCard .avatar.xl { grid-row: span 2; width: 40px; height: 40px; font-size: 16px; }
+  .partnerCard h3 { font-size: 16px; align-self: end; }
+  .partnerCard strong { font-size: 12px; align-self: start; }
+  .team { gap: 8px; }
+  .teamHead h3 { font-size: 15px; }
+  .programTag { display: none; }
+  .teamGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .member { padding: 8px 10px; border-radius: 12px; }
+  .member .avatar, .rolePill { display: none; }
+  .member b { font-size: 12px; }
+  .member b + span { display: none; }
+
+  /* jadwal stan di beranda */
+  .nextBooth { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: var(--cream); border: 1.5px solid var(--line); color: var(--primary); }
+  .nextBooth b { display: block; font-size: 14px; }
+  .nextBooth small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .nextBooth .grow { flex: 1; min-width: 0; }
+}

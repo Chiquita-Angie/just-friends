@@ -4,11 +4,15 @@ import { STORAGE_KEY } from '@/config/app.config';
 import { DEFAULT_INFO, DEFAULT_BOOTH } from '@/data/defaults';
 import { api, saveToken } from '@/lib/api';
 
-const fresh = () => ({ orders: [], overrides: {}, apiProducts: [], info: DEFAULT_INFO, booth: DEFAULT_BOOTH, schedule: [], cart: {}, notify: [], dismissed: [], lastOrderId: null, orderDraft: null });
+const fresh = () => ({ orders: [], overrides: {}, apiProducts: [], info: DEFAULT_INFO, booth: DEFAULT_BOOTH, schedule: [], cart: {}, notify: [], dismissed: [], lastOrderId: null, orderDraft: null, myOrders: [] });
 function read() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) { const saved = JSON.parse(raw); return { ...fresh(), ...saved, orders: (saved.orders || []).filter(o => !o.dummy && !String(o.location || '').toLowerCase().includes('dummy')) }; }
+    if (raw) { const saved = JSON.parse(raw); const orders = (saved.orders || []).filter(o => !o.dummy && !String(o.location || '').toLowerCase().includes('dummy'));
+      // Data lama: di perangkat pembeli, `orders` berisi pesanannya sendiri. Di perangkat admin berisi semua pesanan, jadi tidak disalin.
+      const myOrders = saved.myOrders || (localStorage.getItem('justfriends_admin_token') ? [] : orders);
+      return { ...fresh(), ...saved, orders, myOrders };
+    }
   } catch { /* Data localStorage rusak: mulai dari state kosong. */ }
   return fresh();
 }
@@ -109,7 +113,7 @@ export async function createOrder(payload) {
     note: payload.note, items: result.items || payload.items,
     total: result.total_amount ?? result.total, createdAt: result.created_at || new Date().toISOString()
   });
-  setState(s => ({ orders: [...s.orders, order], cart: {}, lastOrderId: order.id, orderDraft: null }));
+  setState(s => ({ orders: [...s.orders, order], myOrders: [...s.myOrders, order].slice(-10), cart: {}, lastOrderId: order.id, orderDraft: null }));
   return order;
 }
 export async function updateOrderStatus(id, status) {

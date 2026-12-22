@@ -27,8 +27,8 @@ export default function ConfirmPage() {
       <div className="wrap narrow">
         <div className="successCard">
           <span className="successIcon"><Users size={40} strokeWidth={1.6} /></span>
-          <h1>Pesananmu Sudah Kami Terima</h1>
-          <p>Satu langkah lagi: lanjut ke WhatsApp untuk konfirmasi pesanan dan pembayaran ke admin Just Friends.</p>
+          <h1>Kirim Pesananmu di WhatsApp</h1>
+          <p>Pesanan baru diproses setelah chat terkirim ke admin. Kalau WhatsApp belum terbuka, tekan tombol di bawah.</p>
           <dl className="receipt">
             <div><dt>No. pesanan</dt><dd>{order.id}</dd></div>
             <div><dt>Nama</dt><dd>{order.name}</dd></div>
