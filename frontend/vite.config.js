@@ -9,7 +9,7 @@ export default defineConfig({
     // PWA: website bisa di-install ke layar utama HP dan tetap terbuka saat sinyal putus.
     VitePWA({
       registerType: 'autoUpdate', // versi baru langsung dipakai setelah deploy
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['logo-just-friends.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Just Friends — Jus Buah Asli',
         short_name: 'Just Friends',

@@ -7,7 +7,7 @@ import { useCart } from '@/store';
 const TABS = [
   { label: 'Menu', to: ROUTES.home, Icon: CupSoda, match: [ROUTES.home, ROUTES.menu] },
   { label: 'Bulk AI', to: ROUTES.bulk, Icon: Sparkles, match: [ROUTES.bulk] },
-  { label: 'Pesanan', to: ROUTES.order, Icon: ShoppingBag, match: [ROUTES.order, ROUTES.confirm, ROUTES.history] }
+  { label: 'Pesanan', to: ROUTES.order, Icon: ShoppingBag, match: [ROUTES.order, ROUTES.confirm] }
 ];
 
 export function BottomNav({ path }) {

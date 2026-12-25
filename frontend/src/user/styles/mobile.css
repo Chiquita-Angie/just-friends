@@ -5,8 +5,34 @@
   .headerIn { padding: 6px 0; }
   .logoImg { width: 88px; height: 48px; }
   .boothLink { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff; font-weight: 900; font-size: 13px; }
-  .boothBannerIn { gap: 8px; padding: 10px 0; font-size: 13px; }
-  .boothBannerIn small { display: none; }
+  .boothMini { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 14px; border-radius: 16px; background: var(--mangga); color: var(--primary-dark); }
+  .boothMini .liveDot { margin: 0; flex-shrink: 0; }
+  .boothMini span { flex: 1; min-width: 0; }
+  .boothMini b { display: block; font-size: 14px; }
+  .boothMini small { display: block; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .boothMini svg { flex-shrink: 0; }
+  /* halaman stan */
+  .boothM { background: var(--cream); min-height: calc(100vh - 130px); padding-bottom: 24px; }
+  .boothMMap { display: block; width: 100%; height: 250px; border: 0; }
+  .boothMCard { position: relative; margin: 14px 16px 0; padding: 18px; display: grid; gap: 10px; justify-items: start; background: #fff; border-radius: 24px; box-shadow: 0 10px 28px rgba(27, 42, 30, .12); }
+  .boothMCard h1 { font-size: 24px; line-height: 1.15; color: var(--primary); }
+  .boothMCard p { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: 700; line-height: 1.45; }
+  .boothMCard p svg { flex-shrink: 0; margin-top: 2px; color: var(--jeruk); }
+  .boothMCard .boothMNote { background: var(--soft); color: var(--primary); border-radius: 12px; padding: 8px 12px; }
+  .boothMCard .btn { margin-top: 4px; justify-content: center; }
+  .boothMCard > small { justify-self: center; font-size: 12px; color: var(--muted); }
+  .boothMClosed { display: grid; justify-items: center; gap: 6px; padding: 28px 24px 24px; text-align: center; background: var(--deep); color: #fff; border-radius: 0 0 32px 32px; }
+  .boothMClosed h1 { font-size: 24px; margin-top: 8px; }
+  .boothMClosed p { font-size: 14px; opacity: .9; }
+  .boothMSched { margin: 24px 16px 0; display: grid; gap: 10px; }
+  .boothMSched h2 { font-size: 20px; color: var(--primary); }
+  .boothMSched article { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 18px; padding: 10px; }
+  .boothMSched strong { display: block; font-size: 15px; }
+  .boothMSched small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .boothMSched > p { font-size: 14px; color: var(--muted); }
+  .dateTile { flex-shrink: 0; width: 54px; height: 54px; border-radius: 14px; background: var(--mangga); display: grid; place-content: center; text-align: center; line-height: 1.1; }
+  .dateTile b { font: 400 22px/1 var(--font-display); }
+  .dateTile span { font-size: 11px; font-weight: 900; text-transform: uppercase; }
 
   /* navigasi bawah */
   .pageRoot { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
@@ -22,6 +48,8 @@
 
   /* botol di atas menu */
   .heroCompact { padding: 8px 0 14px; border-radius: 0 0 28px 28px; }
+  .heroCompact .heroStage { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .heroCompact .heroStage img { pointer-events: none; -webkit-touch-callout: none; }
   .heroCompact .heroStage { margin: 0 auto; width: min(320px, 100% - 40px); justify-self: center; }
   .heroCompact .variantPicker { position: static; justify-content: center; margin-top: 12px; }
 
@@ -92,19 +120,17 @@
   .credits .sectionHead h2 { font-size: 26px; }
   .credits .sectionHead > p { font-size: 13px; }
   .creditsBody { gap: 12px; }
-  .partnerCard { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 0; align-items: center; padding: 12px 14px; border-radius: 18px; }
-  .partnerCard .eyebrow, .partnerCard p { display: none; }
-  .partnerCard .avatar.xl { grid-row: span 2; width: 40px; height: 40px; font-size: 16px; }
-  .partnerCard h3 { font-size: 16px; align-self: end; }
-  .partnerCard strong { font-size: 12px; align-self: start; }
+  .partnerCard { padding: 12px 14px; gap: 0; border-radius: 18px; }
+  .partnerCard .eyebrow { display: none; }
+  .partnerCard h3 { font-size: 16px; }
+  .partnerCard strong { font-size: 12px; }
   .team { gap: 8px; }
   .teamHead h3 { font-size: 15px; }
   .programTag { display: none; }
   .teamGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .member { padding: 8px 10px; border-radius: 12px; }
-  .member .avatar, .rolePill { display: none; }
+  .rolePill { display: none; }
   .member b { font-size: 12px; }
-  .member b + span { display: none; }
 
   /* jadwal stan di beranda */
   .nextBooth { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: var(--cream); border: 1.5px solid var(--line); color: var(--primary); }

@@ -17,6 +17,5 @@ export const TEAM = [
 
 // Mitra UMKM (kartu Credits di beranda).
 export const PARTNER = {
-  name: 'Sandy Abdillah', initials: 'SA', role: 'Co-Founder Just Friends',
-  note: 'Pemilik usaha Just Friends dan mitra UMKM dalam pengembangan website ini.'
+  name: 'Sandy Abdillah', role: 'Co-Founder Just Friends'
 };

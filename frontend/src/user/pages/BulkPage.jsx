@@ -16,9 +16,9 @@ import { ProductImage } from '@/user/components/ProductImage';
 const Sparkle = ({ size = 22 }) => <img src="/assets/deco/ai-sparkle.svg" width={size} height={size} alt="" />;
 
 const INTRO = {
-  input: ['Hitung Kebutuhan Jus', 'untuk Acaramu.', 'Isi jumlah tamu, budget, dan rasa favorit. Kami sarankan varian dan jumlah botol yang pas dengan budget-mu.'],
-  thinking: ['Sebentar,', 'Menghitung Paket…', 'Kami mencocokkan jumlah tamu, budget, dan selera rasamu dengan menu Just Friends.'],
-  result: ['Ini Dia Paket', null, 'Saran paket berdasarkan data acaramu. Langsung pakai, atau hitung ulang kalau ada yang ingin diubah.']
+  input: ['Hitung Jus', 'Buat Acaramu.', 'Isi 3 hal, AI yang hitung.'],
+  thinking: ['Sebentar,', 'Menghitung Paket…', ''],
+  result: ['Ini Dia Paket', null, '']
 };
 const STAGES = ['input', 'thinking', 'result'];
 const CHECK_STEPS = 4; // jumlah baris checklist saat "AI menghitung"
@@ -125,17 +125,16 @@ export default function BulkPage() {
           <div className="aiIntro">
             <span className="aiTag">Paket Bulk Order · dibantu AI</span>
             <h1>{l1}<br />{l2 || `Pas Buat ${eventWord}mu!`}</h1>
-            <p>{lead}</p>
+            {lead && <p>{lead}</p>}
             <Progress stage={stage} />
-            <p className="aiNote">Asumsi: 1 botol per tamu, minimum bulk order {CONFIG.bulkMinBottles} botol. Harga dan stok dikonfirmasi admin lewat WhatsApp.</p>
           </div>
         )}
 
         <div className="aiCol" aria-live="polite">
           {stage === 'input' && (
             <form className="aiCard" onSubmit={run}>
-              <div className="aiCardHead"><span className="aiAvatar sm"><Sparkle /></span><h2>{isMobile ? 'Acaramu' : 'Data acara'}</h2></div>
-              <div className="fld">{isMobile ? 'Berapa orang?' : 'Jumlah tamu *'}
+              <div className="aiCardHead"><span className="aiAvatar sm"><Sparkle /></span><h2>Acaramu</h2></div>
+              <div className="fld">Berapa orang?
                 <div className="guestStep">
                   <button type="button" onClick={() => stepGuests(-1)} aria-label="Kurangi tamu"><Minus size={20} /></button>
                   <label className="guestVal"><input type="number" min="0" max="9999" inputMode="numeric" value={guestInput} onChange={e => { const value = e.target.value.replace(/[^0-9]/g, ''); setGuestInput(value); setF(s => ({ ...s, guests: Number.parseInt(value, 10) || 0 })); }} onBlur={() => normalizeGuests(guestInput)} aria-label="Jumlah tamu" /> orang</label>
@@ -144,28 +143,28 @@ export default function BulkPage() {
                 <small>Minimal {CONFIG.bulkMinBottles} tamu / botol</small>
                 {belowMinimum && <p className="bulkMinWarning" role="alert"><AlertTriangle size={15} /> Bulk order hanya dapat digunakan untuk minimal {CONFIG.bulkMinBottles} tamu. Tambahkan {Math.max(0, CONFIG.bulkMinBottles - (Number.isFinite(guestCount) ? guestCount : 0))} tamu lagi.</p>}
               </div>
-              <div className="fld">{isMobile ? 'Acara apa?' : 'Jenis acara *'}
+              <div className="fld">Acara apa?
                 <div className="chips">{EVENTS.map(x => <button type="button" key={x} className={f.event === x ? 'on' : ''} aria-pressed={f.event === x} onClick={() => setF({ ...f, event: x })}>{x}</button>)}</div>
               </div>
-              <label className="fld"><span className="fldRow">{isMobile ? 'Budget' : 'Budget *'} <b className="rangeVal">{money(f.budget)}</b></span>
+              <label className="fld"><span className="fldRow">Budget <b className="rangeVal">{money(f.budget)}</b></span>
                 <input type="range" min="100000" max="3000000" step="50000" value={f.budget} onChange={e => setF({ ...f, budget: +e.target.value })}
                   style={{ '--fill': `${((f.budget - 100000) / 2900000) * 100}%` }} />
                 <span className="rangeLabels"><span>Rp100rb</span><span>Rp3jt</span></span>
               </label>
-              <div className="fld">{isMobile ? 'Suka rasa apa?' : 'Preferensi rasa (boleh lebih dari satu)'}
+              <div className="fld">Suka rasa apa?
                 <div className="chips">{TASTES.map(x => <button type="button" key={x} className={f.tastes.includes(x) ? 'on' : ''} aria-pressed={f.tastes.includes(x)} onClick={() => toggle(x)}>{x}</button>)}</div>
               </div>
-              <label className="fld">{isMobile ? 'Catatan (opsional)' : 'Catatan tambahan (opsional)'}
-                <textarea rows="2" placeholder={isMobile ? 'Contoh: jangan terlalu manis' : 'Contoh: sebagian tamu tidak suka terlalu manis'} value={f.note} onChange={e => setF({ ...f, note: e.target.value })} />
+              <label className="fld">Catatan (opsional)
+                <textarea rows="2" placeholder="Contoh: jangan terlalu manis" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} />
               </label>
-              <button className="btn btn-accent full" type="submit" disabled={belowMinimum}>{isMobile ? 'Hitung dengan AI' : 'Hitung Rekomendasi'}</button>
+              <button className="btn btn-accent full" type="submit" disabled={belowMinimum}>Hitung dengan AI</button>
             </form>
           )}
 
           {stage === 'thinking' && (
             <div className="aiCard thinking">
               <span className="aiAvatar lg"><Sparkle size={60} /></span>
-              <h2>{isMobile ? 'AI lagi menghitung…' : 'Sedang menyusun saran paket…'}</h2>
+              <h2>AI lagi menghitung…</h2>
               <div className="progressBar"><span style={{ width: `${Math.min(100, ((tick + 0.5) / checklist.length) * 100)}%` }} /></div>
               <ul className="checklist">
                 {checklist.map((c, k) => (

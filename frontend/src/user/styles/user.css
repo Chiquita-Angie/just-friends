@@ -84,7 +84,7 @@
 .flavorCard:hover .pcPhoto img { transform: scale(1.03); }
 .pcBadge { position: absolute; top: 20px; left: 20px; background: var(--mangga); color: var(--ink); font-size: 14px; font-weight: 900; line-height: 1.4; padding: 6px 12px; border-radius: 999px; }
 .pcBadge.soon { background: #fff; border: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-.pcMatch { position: absolute; top: 20px; right: 20px; background: #fff; color: var(--primary); font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 999px; }
+.pcMatch { position: absolute; top: 20px; left: 20px; background: #fff; color: var(--primary); font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 999px; }
 .pcPrice { position: absolute; bottom: 20px; left: 20px; background: #fff; color: var(--primary); font: 400 18px/1.1 var(--font-display); padding: 8px 14px; border-radius: 999px; }
 .flavorTitle { display: flex; align-items: center; gap: 12px; justify-content: space-between; min-height: 44px; }
 .flavorTitle h3 { font-size: 24px; line-height: 1.15; letter-spacing: .48px; text-transform: uppercase; color: var(--primary); }
@@ -198,13 +198,6 @@
 .partnerCard h3 { font-size: 28px; }
 .partnerCard strong { font-weight: 800; font-size: 16px; }
 .partnerCard p { font-size: 15px; opacity: .9; }
-.avatar { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font: 400 20px/1 var(--font-display); color: var(--primary-dark); }
-.avatar.xl { width: 88px; height: 88px; font-size: 33px; }
-.avatar.mangga { background: var(--f-mangga); }
-.avatar.jambu { background: var(--f-jambu); }
-.avatar.alpukat { background: var(--f-alpukat); }
-.avatar.melon { background: var(--f-melon); }
-.avatar.mint { background: var(--soft); color: var(--primary); }
 .team { flex: 1; min-width: 0; display: grid; gap: 16px; }
 .teamHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .teamHead h3 { font-size: 24px; color: var(--primary); }
@@ -580,8 +573,7 @@
   .menuCard { border-radius: 18px; }
   .menuCard .pcPhoto { border-radius: 18px 18px 0 0; }
   .menuCard .pcBadge, .menuCard .pcMatch { top: 10px; font-size: 11px; padding: 4px 9px; }
-  .menuCard .pcBadge { left: 10px; } .menuCard .pcMatch { right: 10px; }
-  .menuCard .pcBadge + .pcMatch { top: 40px; }
+  .menuCard .pcBadge, .menuCard .pcMatch { left: 10px; }
   .menuCardBody { padding: 12px 12px 14px; gap: 6px; }
   .menuCardBody h3 { font-size: 16px; letter-spacing: .3px; }
   .menuCardBody p { font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -591,17 +583,33 @@
   .menuCardFoot .btn { justify-content: center; padding: 9px 12px; min-height: 0; font-size: 14px; }
 }
 
-/* ---------- pesanan saya ---------- */
-.recentOrder { margin-top: 24px; margin-bottom: 8px; }
-.recentOrderHead { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--primary); }
-.recentOrderHead a { font-weight: 800; font-size: 14px; text-decoration: underline; }
-.greenPage .recentOrder { margin-top: 0; margin-bottom: 20px; }
-.greenPage .recentOrderHead { color: #fff; }
-.myOrderList { display: grid; gap: 12px; }
-.myOrder { background: var(--cream); color: var(--ink); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px 16px; display: grid; gap: 6px; }
-.myOrderHead { display: flex; justify-content: space-between; gap: 12px; color: var(--primary); }
-.myOrderHead span { color: var(--muted); font-size: 14px; font-weight: 700; }
-.myOrder p { font-size: 14px; color: var(--muted); }
-.myOrderFoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.myOrderFoot strong { font: 400 20px/1.2 var(--font-display); color: var(--karamel); }
-.greenPage .wrap .recentOrder { width: 100%; }
+/* Laptop/desktop: botol hero harus utuh di layar pertama tanpa scroll atau zoom out.
+   Lebar panggung dibatasi dari tinggi layar (tinggi panggung ≈ 0,93 × lebar; ±170px untuk header dan tombol panah). */
+@media (min-width: 961px) {
+  .heroStage { margin-top: 16px; max-width: min(752px, max(420px, calc((100vh - 170px) * 1.07))); }
+  .heroText { padding-top: clamp(24px, 9vh, 120px); }
+  .heroText h1 { font-size: clamp(52px, 6.2vw, 80px); }
+}
+
+/* Beranda desktop/tablet diringkas (HP punya aturan sendiri di mobile.css). */
+@media (min-width: 601px) {
+  .section { padding: 48px 0 64px; }
+  .sectionHead, .sectionHead.stack { margin-bottom: 32px; }
+  .whyBand { padding: 32px 0 36px; }
+  .whyBand h2 { font-size: 36px; margin-bottom: 24px; }
+  .whyGrid strong { font-size: 18px; }
+  .funBand { padding: 32px 0 40px; }
+  .funBand .sectionHead { margin-bottom: 24px; }
+  .fun .grid3 { gap: 20px; }
+  .funCard { grid-template-columns: 72px minmax(0, 1fr); gap: 4px 14px; padding: 18px; border-radius: 24px; justify-items: start; text-align: left; transform: none !important; }
+  .funCard img { grid-row: span 2; width: 72px; height: 72px; border-width: 3px; }
+  .funCard h3 { font-size: 20px; align-self: end; }
+  .funCard p { font-size: 14px; }
+  .credits { padding: 48px 0; }
+  .partnerCard { width: 260px; padding: 22px; gap: 8px; border-radius: 24px; }
+  .partnerCard h3 { font-size: 22px; }
+  .member { padding: 12px 14px; border-radius: 16px; }
+  .member b { font-size: 15px; }
+}
+@media (min-width: 601px) and (max-width: 1000px) { .partnerCard { width: 100%; } }
+

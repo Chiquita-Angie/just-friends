@@ -56,7 +56,7 @@ export default function BulkSection({ menu, info }) {
           <div className="bulkCopy">
             <span className="eyebrow eyebrow-mangga">Bulk order · dibantu AI</span>
             <h2>Punya Acara?<br />Kami Bantu Hitung<br /><em>Jusnya.</em></h2>
-            <p>Masukkan jumlah tamu, budget, dan rasa favorit. Kami sarankan kombinasi varian dan jumlah botol yang sesuai.</p>
+            <p>Isi tamu, budget, dan rasa. AI yang hitung.</p>
             <div className="chipRow">
               <span className="chipLight">Bebas campur varian</span>
               <span className="chipLight">Bisa tanpa gula</span>

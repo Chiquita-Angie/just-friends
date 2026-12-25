@@ -10,6 +10,8 @@ export default function MonthlyPage({ orders }) {
   const now = new Date();
   const [m, setM] = useState(now.getMonth());
   const [y, setY] = useState(now.getFullYear());
+  // Mulai 2026 sampai 5 tahun setelah tahun berjalan.
+  const years = Array.from({ length: now.getFullYear() + 5 - 2026 + 1 }, (_, i) => 2026 + i);
   const inMonth = activeOrders(orders).filter(o => { const d = new Date(o.createdAt); return d.getMonth() === m && d.getFullYear() === y; });
   const tally = menu.map(p => ({ p, n: inMonth.reduce((a, o) => a + (o.items[p.id] || 0), 0) })).sort((a, b) => b.n - a.n);
   const max = Math.max(1, ...tally.map(t => t.n));
@@ -19,7 +21,7 @@ export default function MonthlyPage({ orders }) {
       <p className="muted">Penjualan varian berdasarkan tanggal pesanan masuk.</p>
       <div className="toolbar">
         <label>Periode <select value={m} onChange={e => setM(+e.target.value)}>{MONTHS.map((n, i) => <option value={i} key={n}>{n}</option>)}</select></label>
-        <select value={y} onChange={e => setY(+e.target.value)} aria-label="Tahun">{[2026, 2025].map(v => <option key={v}>{v}</option>)}</select>
+        <select value={y} onChange={e => setY(+e.target.value)} aria-label="Tahun">{years.map(v => <option key={v}>{v}</option>)}</select>
       </div>
       <div className="stats">
         <Stat label="Pesanan" value={inMonth.length} />
@@ -44,7 +46,7 @@ export default function MonthlyPage({ orders }) {
                   <div className={`chartColumn ${n ? 'hasSales' : 'noSales'}`} key={p.id} title={`${p.name}: ${n} botol`}>
                     <b className="columnValue">{n}</b>
                     <div className="columnTrack">
-                      <span className="columnFill" style={{ height: `${height}%`, background: palette[index % palette.length] }} />
+                      <span className="columnFill" style={{ '--size': `${height}%`, background: palette[index % palette.length] }} />
                     </div>
                     <span className="columnLabel">{p.name}</span>
                   </div>

@@ -10,7 +10,6 @@ import HomePage from './pages/home/HomePage';
 import MenuPage from './pages/MenuPage';
 import BulkPage from './pages/BulkPage';
 import BoothPage from './pages/BoothPage';
-import HistoryPage from './pages/HistoryPage';
 import OrderPage from './pages/order/OrderPage';
 import ConfirmPage from './pages/order/ConfirmPage';
 import './styles/user.css';
@@ -21,8 +20,7 @@ const PAGES = {
   [ROUTES.bulk]: BulkPage,
   [ROUTES.booth]: BoothPage,
   [ROUTES.order]: OrderPage,
-  [ROUTES.confirm]: ConfirmPage,
-  [ROUTES.history]: HistoryPage
+  [ROUTES.confirm]: ConfirmPage
 };
 
 // Judul tab browser per halaman.
@@ -31,8 +29,7 @@ const TITLES = {
   [ROUTES.bulk]: 'Paket Bulk Order',
   [ROUTES.booth]: 'Lokasi Stan',
   [ROUTES.order]: 'Formulir Pesanan',
-  [ROUTES.confirm]: 'Pesanan Tercatat',
-  [ROUTES.history]: 'Pesanan Saya'
+  [ROUTES.confirm]: 'Pesanan Tercatat'
 };
 const BASE_TITLE = document.title;
 

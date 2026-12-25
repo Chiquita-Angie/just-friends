@@ -45,3 +45,10 @@ export function waMessage(order, menu) {
 }
 
 export const waLink = text => `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(text)}`;
+
+// Buka WhatsApp otomatis. Di HP pakai skema aplikasi supaya tidak mampir ke halaman wa.me;
+// bila aplikasinya tidak ada, pembeli tetap di halaman konfirmasi yang punya tombol wa.me.
+export function openWhatsApp(text) {
+  const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  window.location.assign(phone ? `whatsapp://send?phone=${CONFIG.waNumber}&text=${encodeURIComponent(text)}` : waLink(text));
+}

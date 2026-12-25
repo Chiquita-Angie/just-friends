@@ -13,7 +13,7 @@ export default function MenuSection({ menu }) {
         <div className="sectionHead stack">
           <span className="eyebrow">Menu Just Friends</span>
           <h2>Temukan Rasamu</h2>
-          <p>Semua jus dibuat dari 100% buah asli. Mau tanpa gula tambahan? Tinggal tulis di catatan pesanan.</p>
+          <p>100% buah asli, bisa tanpa gula.</p>
         </div>
         <div className="grid3 flavorGrid">{featured.map(p => <ProductCard key={p.id} p={p} />)}</div>
         <div className="center">

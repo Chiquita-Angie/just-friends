@@ -5,11 +5,10 @@ import { ROUTES } from '@/config/routes';
 import { PURPOSES } from '@/data/products';
 import { money, todayStr } from '@/lib/format';
 import { validPhone } from '@/lib/phone';
-import { waMessage, waLink } from '@/lib/whatsapp';
+import { waMessage, openWhatsApp } from '@/lib/whatsapp';
 import { navigate, Link } from '@/router/router';
 import { useMenu, useCart, useStore, setQty, setState, setCart, createOrder } from '@/store';
 import { toast } from '@/components/Toaster';
-import { RecentOrder } from '@/user/layout/RecentOrder';
 import { Stepper } from '@/user/components/Stepper';
 import { ProductImage } from '@/user/components/ProductImage';
 
@@ -89,7 +88,7 @@ export default function OrderPage() {
       });
       navigate(ROUTES.confirm);
       // Langsung ke WhatsApp. Tab yang sama supaya tidak diblokir browser; tombol kembali menuju konfirmasi.
-      window.location.assign(waLink(waMessage(order, menu)));
+      openWhatsApp(waMessage(order, menu));
     } catch (error) {
       toast(error.message || 'Pesanan gagal disimpan. Coba lagi.');
     } finally { setSubmitting(false); }
@@ -110,13 +109,11 @@ export default function OrderPage() {
         <div className="pageHead light">
           <span className="pillTag lime">Formulir pemesanan</span>
           <h1>Lengkapi Pesananmu!</h1>
-          <p>Isi data singkat, lalu admin Just Friends akan menghubungi melalui WhatsApp.</p>
         </div>
-        {!count && <RecentOrder />}
         <form className="orderGrid" onSubmit={submit} noValidate>
           <section className="creamCard">
             <div className="panelHead">
-              <div><h2>Jus yang Kamu Pilih</h2><small>Pastikan varian dan jumlahnya sudah sesuai.</small></div>
+              <div><h2>Jus yang Kamu Pilih</h2></div>
               {count > 0 && <button type="button" className="linkBtn" onClick={() => setCart({})}><Trash2 size={14} /> Kosongkan</button>}
             </div>
             <ul className="orderList">
@@ -138,12 +135,12 @@ export default function OrderPage() {
             <div className="sum">
               <span>Jumlah Jus</span><b>{count} botol</b>
               <span className="big">Total pesanan</span><b className="big">{money(total)}</b>
-              <small>Harga total akan dikonfirmasi melalui WhatsApp.</small>
+              <small>Total dikonfirmasi lewat WhatsApp.</small>
             </div>
           </section>
 
           <section className="creamCard">
-            <div className="panelHead"><div><h2 className="display">Data Pemesan</h2><small>Lengkapi informasi untuk proses pesanan.</small></div></div>
+            <div className="panelHead"><div><h2 className="display">Data Pemesan</h2></div></div>
             {field('name', 'Nama lengkap *', { placeholder: 'Masukkan nama lengkap', autoComplete: 'name' })}
             {field('phone', 'Nomor WhatsApp *', { type: 'tel', placeholder: '08xxxxxxxxxx', inputMode: 'tel', autoComplete: 'tel' })}
             {field('date', 'Tanggal pesanan *', { type: 'date', min: todayStr() })}
@@ -166,7 +163,7 @@ export default function OrderPage() {
               ) : null}
               <div className="shareRow">
                 <button type="button" className="btn btn-primary btn-sm" onClick={shareLocation} disabled={locating}><LocateFixed size={15} /> {locating ? 'Mencari lokasi…' : f.mapUrl ? 'Perbarui titik lokasi' : 'Bagikan lokasi saat ini'}</button>
-                <small>Opsional, bantu kurir menemukan alamatmu</small>
+                <small>Opsional</small>
               </div>
             </fieldset>
             <label className="fld">Catatan untuk penjual (opsional)
@@ -176,7 +173,7 @@ export default function OrderPage() {
               <p className="formAlert" role="alert">Masih ada {errCount} data yang perlu dilengkapi. Cek kolom bertanda merah.</p>
             )}
             <div className="submitRow">
-              <small>{count ? `${count} botol · ${money(total)}. ` : ''}Formulir pesanan akan diteruskan ke WhatsApp Just Friends.</small>
+              <small>{count ? `${count} botol · ${money(total)}. ` : ''}Lanjut ke WhatsApp.</small>
               <button className="btn btn-primary" type="submit" disabled={submitting}>{submitting ? "Menyimpan pesanan…" : "Kirim Pesanan"} <ArrowRight size={16} /></button>
             </div>
           </section>

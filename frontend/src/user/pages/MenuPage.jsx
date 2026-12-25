@@ -1,5 +1,5 @@
 // Menu + rekomendasi rasa. Rekomendasi AI (lewat backend) hanya dipanggil setelah pembeli memilih/mengetik rasa.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, ArrowRight, Sparkles } from 'lucide-react';
 import { ROUTES } from '@/config/routes';
 import { TASTES } from '@/data/products';
@@ -24,6 +24,13 @@ export default function MenuPage({ embedded = false }) {
   const [aiSource, setAiSource] = useState('');
   const toggle = t => setTastes(a => (a.includes(t) ? a.filter(x => x !== t) : [...a, t]));
   const hasPreference = tastes.length > 0 || q.trim().length > 0;
+  // Server AI "tidur" kalau lama tidak dipakai; bangunkan begitu pembeli menyentuh kotak cari.
+  const warmed = useRef(false);
+  const warmUp = () => {
+    if (warmed.current) return;
+    warmed.current = true;
+    api('/ai/recommend', { method: 'POST', body: JSON.stringify({ jumlahOrang: 1, tastes: ['Segar'], query: '' }) }).catch(() => {});
+  };
   const menuKey = useMemo(
     () => JSON.stringify(menu.map(product => [product.id, product.price, product.available, product.tags])),
     [menu]
@@ -34,6 +41,20 @@ export default function MenuPage({ embedded = false }) {
     if (!hasPreference) {
       setResults(menu.filter(product => product.available).map(p => ({ p, match: null })));
       setAiSource('');
+      setRecommendError('');
+      setLoading(false);
+      return undefined;
+    }
+    // Tombol rasa, atau ketikan yang berupa nama rasa/jus: hitung langsung dari menu, tanpa menunggu server AI.
+    // Kalimat bebas ("jangan terlalu manis", salah ketik, dll.) tetap dikirim ke AI.
+    const words = q.toLowerCase().split(/[\s,]+/).filter(Boolean);
+    const keywords = p => `${p.name} ${(p.tags || []).join(' ')}`.toLowerCase().split(/\s+/);
+    const hits = (p, word) => word.length >= 3 && keywords(p).some(k => k.startsWith(word));
+    if (words.every(word => menu.some(p => p.available && hits(p, word)))) {
+      const score = p => (p.tags || []).filter(tag => tastes.includes(tag)).length + words.filter(word => hits(p, word)).length;
+      const matched = menu.filter(p => p.available && score(p) > 0).sort((a, b) => score(b) - score(a));
+      setResults(matched.map((p, i) => ({ p, match: i === 0 ? 'Paling cocok' : null })));
+      setAiSource('aturan');
       setRecommendError('');
       setLoading(false);
       return undefined;
@@ -114,7 +135,7 @@ export default function MenuPage({ embedded = false }) {
             <span>{isMobile ? 'Mau rasa apa?' : 'Cari berdasarkan rasa'}</span>
             <span className="search">
               <Search size={18} />
-              <input value={q} onChange={e => setQ(e.target.value)} placeholder={isMobile ? 'creamy, manis, segar…' : 'Cari rasa, contoh: creamy, manis, segar…'} aria-label="Cari menu berdasarkan rasa" />
+              <input value={q} onFocus={warmUp} onChange={e => setQ(e.target.value)} placeholder={isMobile ? 'creamy, manis, segar…' : 'Cari rasa, contoh: creamy, manis, segar…'} aria-label="Cari menu berdasarkan rasa" />
               {q && <button type="button" onClick={() => setQ('')} aria-label="Hapus pencarian"><X size={16} /></button>}
             </span>
           </label>

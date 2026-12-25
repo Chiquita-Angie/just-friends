@@ -4,14 +4,19 @@ import { MapPin, Clock, Navigation, Info } from 'lucide-react';
 import { timeAgo, fmtDate, todayStr } from '@/lib/format';
 import { boothMapUrl, osmEmbed } from '@/lib/maps';
 import { useStore } from '@/store';
+import { useIsMobile } from '@/lib/useIsMobile';
+import BoothMobile from './BoothMobile';
 
 export default function BoothPage() {
   const { booth, schedule } = useStore();
+  const isMobile = useIsMobile();
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(t); }, []);
   const link = boothMapUrl(booth);
   const upcoming = schedule.filter(s => s.date >= todayStr());
   const hours = booth.openTime || booth.closeTime ? `${booth.openTime || '…'} – ${booth.closeTime || 'selesai'}` : null;
+
+  if (isMobile) return <BoothMobile booth={booth} upcoming={upcoming} />;
 
   return (
     <main className="greenPage boothPage">

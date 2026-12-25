@@ -3,14 +3,28 @@ import { useEffect, useState } from 'react';
 import { MapPin, ArrowRight } from 'lucide-react';
 import { ROUTES } from '@/config/routes';
 import { timeAgo } from '@/lib/format';
-import { navigate } from '@/router/router';
+import { navigate, Link } from '@/router/router';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { useStore } from '@/store';
 
 export function BoothBanner() {
   const { booth } = useStore();
+  const isMobile = useIsMobile();
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(t); }, []);
   if (!booth.open) return null;
+  if (isMobile) return (
+    <div className="wrap">
+      <Link to={ROUTES.booth} className="boothMini">
+        <i className="liveDot" />
+        <span>
+          <b>Stan buka{booth.closeTime && ` sampai ${booth.closeTime}`}</b>
+          <small>{[booth.name, booth.address].filter(Boolean).join(' · ')}</small>
+        </span>
+        <ArrowRight size={18} />
+      </Link>
+    </div>
+  );
   return (
     <div className="boothBanner">
       <div className="wrap boothBannerIn">

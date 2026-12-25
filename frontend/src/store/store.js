@@ -4,14 +4,12 @@ import { STORAGE_KEY } from '@/config/app.config';
 import { DEFAULT_INFO, DEFAULT_BOOTH } from '@/data/defaults';
 import { api, saveToken } from '@/lib/api';
 
-const fresh = () => ({ orders: [], overrides: {}, apiProducts: [], info: DEFAULT_INFO, booth: DEFAULT_BOOTH, schedule: [], cart: {}, notify: [], dismissed: [], lastOrderId: null, orderDraft: null, myOrders: [] });
+const fresh = () => ({ orders: [], overrides: {}, apiProducts: [], info: DEFAULT_INFO, booth: DEFAULT_BOOTH, schedule: [], cart: {}, notify: [], dismissed: [], lastOrderId: null, orderDraft: null });
 function read() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) { const saved = JSON.parse(raw); const orders = (saved.orders || []).filter(o => !o.dummy && !String(o.location || '').toLowerCase().includes('dummy'));
-      // Data lama: di perangkat pembeli, `orders` berisi pesanannya sendiri. Di perangkat admin berisi semua pesanan, jadi tidak disalin.
-      const myOrders = saved.myOrders || (localStorage.getItem('justfriends_admin_token') ? [] : orders);
-      return { ...fresh(), ...saved, orders, myOrders };
+      return { ...fresh(), ...saved, orders };
     }
   } catch { /* Data localStorage rusak: mulai dari state kosong. */ }
   return fresh();
@@ -25,6 +23,8 @@ export function setState(patch) {
   publish();
 }
 const normalizeProduct = p => ({ ...p, desc: p.description ?? p.desc ?? '', img: p.img || p.image_url || '', tags: p.tags || [], accent: p.accent || p.accent_color || '#237f43', best: p.best ?? p.is_best ?? false, available: p.available ?? p.is_available ?? true });
+// Database mengirim jam dengan detik ("11:00:00"); tampilkan jam:menit saja.
+const normalizeBooth = b => ({ ...DEFAULT_BOOTH, ...(b || {}), openTime: (b?.openTime || '').slice(0, 5), closeTime: (b?.closeTime || '').slice(0, 5) });
 function normalizeOrder(o) {
   const code = o.code || o.id || '';
   const address = o.address || '';
@@ -39,7 +39,7 @@ export async function initializePublicData() {
     setState({
       apiProducts: (products.products || []).map(normalizeProduct), overrides: {},
       info: { ...DEFAULT_INFO, ...(settings || {}) },
-      booth: { ...DEFAULT_BOOTH, ...(booth.booth || {}) },
+      booth: normalizeBooth(booth.booth),
       schedule: (booth.schedule || []).map(s => ({ ...s, date: String(s.eventDate || s.event_date || '').slice(0,10), time: s.timeText || s.time_text || '' })),
       apiReady: true, apiError: ''
     });
@@ -52,7 +52,7 @@ export async function refreshPublicBoothData() {
   try {
     const result = await api('/booth');
     setState({
-      booth: { ...DEFAULT_BOOTH, ...(result.booth || {}) },
+      booth: normalizeBooth(result.booth),
       schedule: (result.schedule || []).map(s => ({
         ...s,
         id: String(s.id),
@@ -98,7 +98,7 @@ export async function loadAdminData() {
     orders: normalizedOrders, dismissed: normalizedOrders.filter(o => o.dismissed).map(o => o.id), overrides: {},
     apiProducts: (products.products || []).map(normalizeProduct),
     info: { ...DEFAULT_INFO, ...(settings || {}) },
-    booth: { ...DEFAULT_BOOTH, ...(booth.booth || {}) },
+    booth: normalizeBooth(booth.booth),
     schedule: (schedules.schedule || []).map(s => ({ ...s, id: String(s.id), date: String(s.eventDate || s.event_date || '').slice(0,10), time: s.timeText || s.time_text || '' })),
     apiReady: true, apiError: ''
   });
@@ -113,7 +113,7 @@ export async function createOrder(payload) {
     note: payload.note, items: result.items || payload.items,
     total: result.total_amount ?? result.total, createdAt: result.created_at || new Date().toISOString()
   });
-  setState(s => ({ orders: [...s.orders, order], myOrders: [...s.myOrders, order].slice(-10), cart: {}, lastOrderId: order.id, orderDraft: null }));
+  setState(s => ({ orders: [...s.orders, order], cart: {}, lastOrderId: order.id, orderDraft: null }));
   return order;
 }
 export async function updateOrderStatus(id, status) {

@@ -2,10 +2,10 @@
 import { Droplet, Clock, Leaf, Users } from 'lucide-react';
 
 const WHY = [
-  [Droplet, '100% buah asli', 'Tanpa perisa dan pengawet, rasa asli dari buahnya.'],
-  [Clock, 'Dibuat setelah dipesan', 'Buah dibeli sesuai pesanan, diracik menjelang waktu antar.'],
-  [Leaf, 'Manisnya bisa diatur', 'Mau tanpa gula tambahan? Tinggal tulis di catatan.'],
-  [Users, 'Siap buat acara', 'Arisan, kantor, ulang tahun? Bisa pesan banyak sekaligus.']
+  [Droplet, '100% buah asli'],
+  [Clock, 'Dibuat setelah dipesan'],
+  [Leaf, 'Manisnya bisa diatur'],
+  [Users, 'Siap buat acara']
 ];
 
 export default function WhySection() {
@@ -16,8 +16,8 @@ export default function WhySection() {
         <div className="wrap">
           <h2>Kenapa Just Friends?</h2>
           <div className="whyGrid">
-            {WHY.map(([Icon, t, d]) => (
-              <div key={t}><Icon size={40} strokeWidth={1.6} className="whyIcon" /><strong>{t}</strong><p>{d}</p></div>
+            {WHY.map(([Icon, t]) => (
+              <div key={t}><Icon size={40} strokeWidth={1.6} className="whyIcon" /><strong>{t}</strong></div>
             ))}
           </div>
         </div>

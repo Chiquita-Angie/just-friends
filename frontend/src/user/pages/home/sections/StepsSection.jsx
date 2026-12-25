@@ -6,10 +6,10 @@ import { fmtDate, todayStr } from '@/lib/format';
 import { useStore } from '@/store';
 
 const STEPS = [
-  ['01', 'Pilih varian', 'Lihat menu, tentukan jus yang kamu mau.'],
-  ['02', 'Isi formulir', 'Nama, nomor WhatsApp, jumlah, dan catatan.'],
-  ['03', 'Lanjut WhatsApp', 'Konfirmasi & bayar lewat chat admin.'],
-  ['04', 'Jus diantar', 'Diracik menjelang jadwal antar, langsung sampai di tempatmu.']
+  ['01', 'Pilih varian', 'Tentukan jus yang kamu mau.'],
+  ['02', 'Isi formulir', 'Nama, nomor WA, dan alamat.'],
+  ['03', 'Lanjut WhatsApp', 'Konfirmasi dan bayar.'],
+  ['04', 'Jus diantar', 'Diracik segar, sampai di tempatmu.']
 ];
 
 // Teks kotak "Ketemu di Stan": ikut data yang dibagikan admin (stan buka / jadwal berikutnya).
@@ -35,7 +35,6 @@ export default function StepsSection({ info }) {
       <div className="wrap">
         <div className="sectionHead">
           <div><span className="eyebrow">Info pre-order</span><h2>4 Langkah, Jus<br />Sampai di Tanganmu.</h2></div>
-          <p>Semua pesanan memakai sistem pre-order: buah dibeli sesuai jumlah pesanan, jadi jus yang kamu terima selalu segar.</p>
         </div>
         <div className="steps">
           {STEPS.map(([n, t, d], k) => <div className={`sticker s${k + 1}`} key={n}><b>{n}</b><h3>{t}</h3><p>{d}</p></div>)}

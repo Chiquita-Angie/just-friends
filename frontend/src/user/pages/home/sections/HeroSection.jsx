@@ -1,5 +1,5 @@
 // Hero: carousel botol (Figma: Section / Hero).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CONFIG } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { money } from '@/lib/format';
@@ -14,6 +14,7 @@ export default function HeroSection({ menu, compact = false }) {
   const list = HERO_IDS.map(id => menu.find(p => p.id === id)).filter(Boolean);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const swipeStart = useRef(null); // posisi jari saat mulai menggeser botol (HP)
   useEffect(() => {
     if (paused || list.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setInterval(() => { if (!document.hidden) setI(x => (x + 1) % list.length); }, 6000);
@@ -23,9 +24,16 @@ export default function HeroSection({ menu, compact = false }) {
   const at = k => list[(i + k) % list.length];
   const p = at(0);
   const go = d => setI(x => (x + d + list.length) % list.length);
+  const swipeEnd = e => {
+    const dx = swipeStart.current === null ? 0 : e.clientX - swipeStart.current;
+    swipeStart.current = null;
+    if (Math.abs(dx) < 40) return;
+    setPaused(true); // setelah digeser sendiri, jangan berputar otomatis lagi
+    go(dx < 0 ? 1 : -1);
+  };
   if (compact) return (
     <section className="hero heroCompact" aria-label="Varian unggulan">
-      <div className="heroStage">
+      <div className="heroStage" onPointerDown={e => { swipeStart.current = e.clientX; }} onPointerUp={swipeEnd} onPointerCancel={() => { swipeStart.current = null; }}>
         <img className="heroGlow" src="/assets/hero/glow.svg" alt="" aria-hidden="true" />
         {list.length > 2 && <Bottle id={at(2).id} className="heroBottle far" key={'f' + at(2).id} />}
         {list.length > 1 && <Bottle id={at(1).id} className="heroBottle side" key={'s' + at(1).id} />}

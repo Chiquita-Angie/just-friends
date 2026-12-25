@@ -31,7 +31,8 @@ export function ProductCard({ p, match, variant = 'flavor' }) {
   const photo = (
     <div className="pcPhoto">
       <ProductImage p={p} />
-      {p.badge && <span className={`pcBadge ${off ? 'soon' : ''}`}>{off ? 'Segera hadir' : p.badge}</span>}
+      {/* Satu label saja per kartu: saat mencari rasa, "Paling cocok" menggantikan label tetap. */}
+      {p.badge && !match && <span className={`pcBadge ${off ? 'soon' : ''}`}>{off ? 'Segera hadir' : p.badge}</span>}
       {match && <span className="pcMatch">{match}</span>}
       {variant === 'flavor' && <span className="pcPrice">{money(p.price)}</span>}
     </div>

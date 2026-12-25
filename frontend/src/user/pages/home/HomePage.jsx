@@ -2,7 +2,6 @@
 import { useMenu, useStore } from '@/store';
 import { useIsMobile } from '@/lib/useIsMobile';
 import MenuPage from '@/user/pages/MenuPage';
-import { RecentOrder } from '@/user/layout/RecentOrder';
 import { NextBooth } from '@/user/layout/NextBooth';
 import { BoothBanner } from '@/user/layout/BoothBanner';
 import HeroSection from './sections/HeroSection';
@@ -23,7 +22,6 @@ export default function HomePage() {
     <main>
       <BoothBanner />
       <HeroSection menu={menu} compact />
-      <RecentOrder />
       <NextBooth />
       <MenuPage embedded />
       <FunFactSection compact />
@@ -34,7 +32,6 @@ export default function HomePage() {
     <main>
       <HeroSection menu={menu} />
       <BoothBanner />
-      <RecentOrder />
       <WhySection />
       <MenuSection menu={menu} />
       <ComingSoonSection menu={menu} />

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ROUTES, adminPath, ADMIN_DEFAULT_TAB } from '@/config/routes';
 import { Link, navigate } from '@/router/router';
 import { loginAdmin } from '@/store';
-import { TextLogo } from '@/components/Logo';
+import { Logo } from '@/components/Logo';
 
 export default function LoginPage() {
   const [u, setU] = useState('');
@@ -19,7 +19,7 @@ export default function LoginPage() {
   return (
     <main className="login">
       <div className="loginBrand">
-        <TextLogo />
+        <Logo className="adminLogo" />
         <h1>Fresh drinks,<br /><em>friendly moments.</em></h1>
         <p>Dashboard admin untuk memantau pesanan dan penjualan Just Friends.</p>
       </div>
