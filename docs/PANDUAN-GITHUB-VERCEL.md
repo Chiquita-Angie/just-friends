@@ -4,6 +4,31 @@ Panduan langkah demi langkah untuk mengubah kode, bekerja sama dengan orang lain
 
 ---
 
+## ⭐ Cara Paling Mudah untuk Non-IT (Tanpa Hafal Perintah)
+
+### Cara 1: Klik 2x File Otomatis (Di Komputer)
+Sudah tersedia tombol/file otomatis di folder utama project:
+- **Mac:** klik 2x file **`Deploy-Just-Friends.command`**
+- **Windows:** klik 2x file **`Deploy-Just-Friends.bat`**
+
+Program akan memandu otomatis langkah demi langkah:
+1. Mengambil update terbaru dari GitHub.
+2. Menanyakan nomor WhatsApp baru (cukup ketik biasa seperti `0857-8112-8498`, otomatis diubah ke format `62...`, atau tekan **Enter** kalau tidak ganti nomor).
+3. Mengecek apakah website aman untuk di-build.
+4. Menyimpan & mengirim perubahan ke GitHub.
+5. Meng-update website live di Vercel.
+
+### Cara 2: Edit Langsung di Browser GitHub.com (Tanpa Terminal Sama Sekali)
+Cocok untuk orang non-IT yang hanya ingin mengganti nomor WhatsApp atau teks ringan:
+1. Buka repository di browser: `https://github.com/Chiquita-Angie/just-friends`
+2. Buka file **`frontend/src/config/app.config.js`**.
+3. Klik ikon **pensil (Edit this file)** di kanan atas.
+4. Ubah nomor pada baris `waNumber` (gunakan awalan `62`, contoh: `'6285781128498'`).
+5. Klik tombol hijau **Commit changes...** → **Commit changes**.
+6. Jika **Auto-Deploy GitHub → Vercel** (lihat Bagian 7) sudah diaktifkan, website akan otomatis ter-update dalam ~1 menit tanpa perlu buka laptop atau terminal.
+
+---
+
 ## Daftar Isi
 1. [Gambaran Umum Alur Kerja](#1-gambaran-umum-alur-kerja)
 2. [Persiapan Awal di Komputer Baru / Orang Lain](#2-persiapan-awal-di-komputer-baru--orang-lain)
